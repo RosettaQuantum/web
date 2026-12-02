@@ -79,12 +79,13 @@ const ok = (c, m) => { if (!c) { console.error("   FALLA:", m); fallos++; } };
   ok(/^[0-9a-f]{16}$/.test(String(escrito[0]?.v.at(-1))), "con MEDICION_SAL_IP sola tendria que haber ip_hash");
 }
 
-// 4c. y reusar la semilla NO reusa el hash. `mediciones_agentes` hashea con la semilla CRUDA
-// (sal fija, o sea un identificador permanente por persona); aqui se hashea con la semilla MAS el
-// dia. Lo que se mide es que el dia entre de verdad: si alguien quita el `:${dia}`, el hash del
-// embudo cae sobre la semilla cruda y hereda ese identificador permanente, ademas de volverse
-// cruzable con la otra tabla. No se importa `medicion-agentes.mjs` porque arrastra `cloudflare:`
-// y no carga en Node; se compara contra la misma funcion de este modulo, que es lo que importa.
+// 4c. y reusar la semilla NO reusa el hash: aqui se hashea con la semilla MAS el dia. Lo que se
+// mide es que el dia entre de verdad: si alguien quita el `:${dia}`, el hash del embudo cae sobre
+// la semilla cruda y se vuelve un identificador permanente por persona. Hasta el 2-dic-2026
+// `mediciones_agentes` hasheaba justamente asi, con la semilla cruda; ya no, y que las DOS tablas
+// sigan rotando lo cierra scripts/check-sal-rotativa.mjs, que si carga el otro modulo. Aqui no se
+// importa `medicion-agentes.mjs` porque arrastra `cloudflare:` y no carga en Node a secas; se
+// compara contra la misma funcion de este modulo, que es lo que importa.
 {
   const SEM = "la-que-ya-estaba";
   escrito.length = 0;
