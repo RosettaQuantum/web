@@ -120,6 +120,15 @@ jobs:
       - name: La medicion de /es/q no se puede ensuciar ni filtrar
         run: npm run check:q
 
+      # El ip_hash de las dos tablas que hashean una IP (mediciones_agentes y q_events). Con la sal
+      # CRUDA del secreto —fija, y asi estuvo desplegado desde el 12-nov-2026— el hash no es un
+      # contador: es un identificador permanente por persona, estable en toda la tabla y en todo el
+      # tiempo, que deja rearmar el historial completo de un visitante. Corre ANTES del deploy, sin
+      # red, sin base y sin secretos, y TUMBA el deploy: el prebuild ya lo corre, pero un paso propio
+      # dice en el log cual guardia cerro la puerta en vez de dejarlo dentro de `npm run build`.
+      - name: El hash de IP se sala con el dia, no con una sal fija
+        run: npm run check:sal
+
       - name: Deploy Worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

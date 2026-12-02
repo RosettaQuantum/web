@@ -158,7 +158,11 @@ const col = (n) => a[["id", "medido_utc", "dominio", "sector", "canal", "agente"
 igual([col("dominio"), col("sector"), col("canal"), col("agente"), col("agente_declarado"), col("qex"), col("ok")],
   [DOMINIO, "banca", "mcp", UA, "mi-agente 2.1", r1.r.cuerpo.qex.valor, 1], "la fila trae dominio, sector, canal, agente y qex");
 igual(a.some((x) => String(x).includes(IP)), false, "la IP cruda no llega a la base");
-igual(col("ip_hash"), await N.sha256Hex(`${SAL}|${IP}`), "ip_hash = SHA-256 con sal");
+// 2-dic-2026: esta linea exigia `SHA-256(SAL|IP)` con la sal CRUDA, o sea BENDECIA el defecto. La sal
+// rota por dia, y el dia es el del medido_utc de la fila que se acaba de escribir (no "ahora").
+const salDia = `${SAL}:${String(col("medido_utc")).slice(0, 10)}`;
+igual(col("ip_hash"), await N.sha256Hex(`${salDia}|${IP}`), "ip_hash = SHA-256 con la sal del dia de la fila");
+igual(col("ip_hash") === await N.sha256Hex(`${SAL}|${IP}`), false, "ip_hash se calculo con la sal CRUDA: es un identificador permanente por persona");
 const b0 = dbFalsa();
 await medirCon({ dominio: DOMINIO, sector: "banca" }, { env: { DB: b0.DB } });
 igual(b0.filas[0]?.a[7], null, "sin sal configurada: ip_hash null, nunca la IP");

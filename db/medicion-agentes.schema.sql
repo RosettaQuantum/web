@@ -2,8 +2,13 @@
 -- herramienta MCP medir_exposicion_pqc. La escribe lib/medicion-agentes.mjs con RETURNING; si la
 -- escritura falla, la medición responde igual.
 --
--- Nunca la IP cruda: ip_hash = SHA-256(sal | ip), con la sal en el secreto MEDICION_SAL_IP. Sin el
--- secreto, ip_hash queda NULL.
+-- Nunca la IP cruda: ip_hash = SHA-256(sal_del_dia | ip), donde sal_del_dia = «secreto:AAAA-MM-DD»
+-- (secreto MEDICION_SAL_IP, día del medido_utc de la fila; lib/sal-del-dia.mjs). Sin el secreto,
+-- ip_hash queda NULL. LA SAL ROTA CADA DÍA (2-dic-2026): con la sal cruda del secreto, que es fija,
+-- el hash era un identificador permanente por persona y permitía rearmar el historial de un
+-- visitante. Con el día adentro, dos mediciones del mismo día se agrupan y dos de días distintos no.
+-- Las filas escritas antes del 2-dic-2026 llevan el hash de sal fija: no se pueden recalcular (la IP
+-- no se guardó) y siguen siendo cruzables entre sí. El guardia: scripts/check-sal-rotativa.mjs.
 -- agente:            el User-Agent HTTP. En MCP también: el servidor es sin estado y el clientInfo
 --                    del initialize llega en otra petición que no se guarda.
 -- agente_declarado:  lo que el agente dice de sí mismo en el campo opcional `agente`.
