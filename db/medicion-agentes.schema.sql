@@ -7,8 +7,11 @@
 -- ip_hash queda NULL. LA SAL ROTA CADA DÍA (2-dic-2026): con la sal cruda del secreto, que es fija,
 -- el hash era un identificador permanente por persona y permitía rearmar el historial de un
 -- visitante. Con el día adentro, dos mediciones del mismo día se agrupan y dos de días distintos no.
--- Las filas escritas antes del 2-dic-2026 llevan el hash de sal fija: no se pueden recalcular (la IP
--- no se guardó) y siguen siendo cruzables entre sí. El guardia: scripts/check-sal-rotativa.mjs.
+-- LAS 394 FILAS VIEJAS: la columna se VACIÓ el 2-dic-2026 (OK de Nicholas), porque sus hashes eran de
+-- sal fija y no se podían recalcular —la IP nunca se guardó—. Nadie lee ip_hash de esta tabla, así que
+-- no se perdió ninguna métrica; las filas no se tocaron, sólo esta columna. Los hashes quedaron en
+-- `Projects/Rosetta Quantum/respaldos/mediciones-agentes-ip_hash-2026-12-02.sql` (fuera del repo), que
+-- los repone tal como estaban. El guardia: scripts/check-sal-rotativa.mjs.
 -- agente:            el User-Agent HTTP. En MCP también: el servidor es sin estado y el clientInfo
 --                    del initialize llega en otra petición que no se guarda.
 -- agente_declarado:  lo que el agente dice de sí mismo en el campo opcional `agente`.
