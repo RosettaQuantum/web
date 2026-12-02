@@ -97,6 +97,26 @@ for (const m of await reglas(A.hashIp)) fallas.push(`hashIp: ${m}`);
   else if (!grita.some((m) => m.includes("semilla CRUDA"))) fallas.push(`la fórmula de sal fija se rechaza por otra razón (${grita[0]}): la regla del defecto real no es la que la caza`);
 }
 
+// ---------------------------------------------------------------- 1 bis · el contrato de salDelDia
+// Directo, no a través de hashIp. Una mutación que hacía caer salDelDia a la semilla CRUDA cuando falta
+// el día pasó muda por hashIp, porque hashIp siempre le pasa un día: el defecto no era ALCANZABLE desde
+// ahí, y un mutante que no entra parece un guardia mudo. Es una pistola cargada igual —el próximo que
+// llame `salDelDia(semilla)` con el día en null se lleva la sal fija—, así que se exige aquí.
+ok(salDelDia(SAL, DIA) === `${SAL}:${DIA}`, `salDelDia no concatena semilla:día, dio ${salDelDia(SAL, DIA)}`);
+for (const sinDia of [null, "", 0])
+  ok(salDelDia(SAL, sinDia) === null,
+    `salDelDia(semilla, ${JSON.stringify(sinDia)}) devolvió ${JSON.stringify(salDelDia(SAL, sinDia))} en vez de null: un día falsy cae a la semilla CRUDA, que es la sal fija de vuelta`);
+// Sin el argumento (undefined) el día por defecto es HOY, no la semilla pelada. Lo escribo porque mi
+// primera versión lo esperaba null y estaba equivocada: `salDelDia(semilla)` es una llamada legítima y
+// rechazarla sería un falso positivo, que retiene trabajo bueno.
+ok(salDelDia(SAL) === `${SAL}:${diaDe()}`, `salDelDia(semilla) sin día dio ${JSON.stringify(salDelDia(SAL))} en vez de la sal de hoy`);
+ok(salDelDia(SAL) !== SAL, "salDelDia(semilla) sin día devolvió la semilla PELADA: es la sal fija");
+ok(salDelDia(null, DIA) === null, "salDelDia sin semilla devolvió algo");
+ok(salDelDia("", DIA) === null, "salDelDia con semilla vacía devolvió algo");
+// diaDe: el día de la marca de la fila, y nunca una marca entera (una sal por milisegundo no agrupa nada).
+ok(diaDe("2026-11-12T23:59:59.900Z") === "2026-11-12", `diaDe no recorta al día, dio ${diaDe("2026-11-12T23:59:59.900Z")}`);
+ok(/^\d{4}-\d{2}-\d{2}$/.test(diaDe()), `diaDe() sin argumento no dio un día, dio ${diaDe()}`);
+
 // ---------------------------------------------------------------- 2 · el sitio de la llamada
 // hashIp puede estar perfecta y el llamador pasarle «ahora». Se exige que le pase el medido_utc de la fila.
 {
@@ -126,6 +146,9 @@ for (const f of ["lib/medicion-agentes.mjs", "lib/q-eventos.mjs"]) {
   const t = fuente(f);
   ok(/from "\.\/sal-del-dia\.mjs"/.test(t), `${f} ya no importa lib/sal-del-dia.mjs: la derivación de la sal volvió a tener dos copias`);
   const sinImport = t.replace(/^.*sal-del-dia\.mjs.*$/gm, "");
+  // IMPORTAR NO ES USAR. Una mutación dejó el import en su sitio y cambió la llamada por `semilla || null`:
+  // pasó muda. Se exige la llamada, no la línea del import.
+  ok(/\bsalDelDia\(/.test(sinImport), `${f} importa salDelDia y no la llama: la sal de ese escritor se deriva en otra parte`);
   ok(!/`\$\{\s*(semilla|sal)\s*\}:\$\{\s*dia\s*\}`/.test(sinImport), `${f} volvió a derivar la sal del día en línea en vez de usar salDelDia`);
 }
 
