@@ -1,0 +1,216 @@
+---
+/**
+ * La figura de la cabecera de /q-ready/medicion (14-dic-2026, pedido de Nicholas: «una muy buena
+ * imagen acorde en esa sección, que se vea muy profesional»; segunda versión el mismo día, porque
+ * la primera dejaba textos fuera de los círculos y se veía ordinaria).
+ *
+ * Dibuja lo que la medición hace de verdad: cuatro puntos que se observan desde internet (sitio,
+ * correo, servidores sensibles, certificado) y, al centro, lo interno, rayado porque ninguna
+ * medición externa lo ve. Es la misma idea que el tope de 84 del QEX.
+ *
+ * Forma: una placa de instrumento. Las cuatro lecturas son fichas HTML (el texto nunca sale de su
+ * caja), sobre un fondo SVG con escala, anillos y las líneas de señal hacia el centro.
+ *
+ * Los estados usan los semánticos de la casa con su significado, nunca de adorno: --measured
+ * (medido), --promised (en preparación), --eroded (expuesto). Los valores son un EJEMPLO y la
+ * placa lo dice: no son la medición de nadie. SVG propio, sin librerías; el movimiento se apaga
+ * con prefers-reduced-motion.
+ */
+interface Props { lang: 'es' | 'en' }
+const { lang } = Astro.props;
+const es = lang === 'es';
+const T = es ? {
+  cab: 'Vista desde internet', ejemplo: 'Ejemplo',
+  nucleo: ['Lo interno', 'origen · HSM', 'red interna'],
+  pie: [['medido', 'm'], ['clásico', 'p'], ['expuesto', 'e']],
+  tope: 'tope externo 84',
+  leyenda: 'Cuatro puntos que cualquiera puede observar, medidos sin instalar nada. Lo interno no se ve desde afuera: por eso el índice tiene un tope de 84.',
+  aria: 'Diagrama de ejemplo de una medición desde internet: sitio con intercambio híbrido, correo medido, servidores sensibles expuestos y un certificado clásico. Lo interno de la organización no se ve desde afuera.',
+} : {
+  cab: 'View from the internet', ejemplo: 'Example',
+  nucleo: ['The inside', 'origin · HSM', 'network'],
+  pie: [['measured', 'm'], ['classical', 'p'], ['exposed', 'e']],
+  tope: 'external cap 84',
+  leyenda: 'Four points anyone can observe, measured without installing anything. The inside is not visible from outside: that is why the index caps at 84.',
+  aria: 'Example diagram of a measurement from the internet: website with hybrid key exchange, measured email, exposed sensitive servers and a classical certificate. The organization’s inside is not visible from outside.',
+};
+const FICHAS = [
+  { pos: 'no', ico: 'web',  puerto: ':443', nombre: es ? 'Sitio' : 'Website',             dato: 'X25519MLKEM768',                          estado: es ? 'Híbrido' : 'Hybrid',       s: 'm' },
+  { pos: 'ne', ico: 'mail', puerto: ':25',  nombre: es ? 'Correo' : 'Email',              dato: 'STARTTLS · 4 MX',                         estado: es ? 'Medido' : 'Measured',      s: 'm' },
+  { pos: 'so', ico: 'cert', puerto: ':443', nombre: es ? 'Certificado' : 'Certificate',   dato: es ? 'RSA-2048 · 174 días' : 'RSA-2048 · 174 days', estado: es ? 'Clásico' : 'Classical', s: 'p' },
+  { pos: 'se', ico: 'srv',  puerto: ':443', nombre: es ? 'Servidores sensibles' : 'Sensitive servers', dato: 'dev · vpn · webmail',       estado: es ? 'Expuesto' : 'Exposed',     s: 'e' },
+];
+// Íconos propios de trazo fino (16×16), dibujados para esta figura.
+const ICONOS: Record<string, string> = {
+  web:  '<circle cx="8" cy="8" r="6.2"/><path d="M1.8 8h12.4M8 1.8c2.1 2.2 2.1 10.2 0 12.4M8 1.8c-2.1 2.2-2.1 10.2 0 12.4"/>',
+  mail: '<rect x="1.6" y="3.4" width="12.8" height="9.2" rx="1.3"/><path d="M2.2 4.2 8 8.7l5.8-4.5"/>',
+  cert: '<path d="M3.2 1.8h6.6l3 3v9.4H3.2z"/><path d="M9.8 1.8v3h3M5.3 6.9h5.4M5.3 9h3.2"/><circle cx="10.3" cy="11.7" r="1.6"/>',
+  srv:  '<rect x="2" y="2.2" width="12" height="4.8" rx="1"/><rect x="2" y="9" width="12" height="4.8" rx="1"/><path d="M4.6 4.6h.01M4.6 11.4h.01M7.2 4.6h4.4M7.2 11.4h4.4"/>',
+};
+// Lo que la medición lee, escrito en los dos arcos laterales del anillo (los que las fichas no tapan).
+const FUENTES = es ? ['REGISTRO CT · DNS · TLS 1.3', 'STARTTLS · SSH · SECURITY.TXT'] : ['CT LOG · DNS · TLS 1.3', 'STARTTLS · SSH · SECURITY.TXT'];
+// Escala del anillo exterior: una marca cada 6 grados, larga cada 30.
+const C = { x: 200, y: 180 };
+const MARCAS = Array.from({ length: 60 }, (_, i) => {
+  const a = (i * 6 * Math.PI) / 180, larga = i % 5 === 0, r1 = 150, r2 = larga ? 141 : 145;
+  const f = (n: number) => Math.round(n * 10) / 10;
+  return { x1: f(C.x + r1 * Math.cos(a)), y1: f(C.y + r1 * Math.sin(a)), x2: f(C.x + r2 * Math.cos(a)), y2: f(C.y + r2 * Math.sin(a)), larga };
+});
+// Señales: de la esquina interior de cada ficha al borde del núcleo (r=50).
+const SENAL = [
+  { d: 'M140 92 C 150 116, 160 136, 169 149', s: 'm' },
+  { d: 'M260 92 C 250 116, 240 136, 231 149', s: 'm' },
+  { d: 'M140 268 C 150 244, 160 224, 169 211', s: 'p' },
+  { d: 'M260 268 C 250 244, 240 224, 231 211', s: 'e' },
+];
+---
+<figure class="vda" aria-label={T.aria}>
+  <div class="vda-placa">
+    <div class="vda-cab">
+      <span class="vda-cab-t"><span class="vda-luz" aria-hidden="true"></span>{T.cab}</span>
+      <span class="vda-cab-d"><span class="vda-ver">QEX-1.2</span><span class="vda-ej">{T.ejemplo}</span></span>
+    </div>
+
+    <div class="vda-campo">
+      <svg class="vda-fondo" viewBox="0 0 400 360" aria-hidden="true" focusable="false">
+        <defs>
+          <pattern id="vda-raya" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="6" class="vda-raya" />
+          </pattern>
+          <radialGradient id="vda-halo" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="var(--measured)" stop-opacity=".10" />
+            <stop offset="1" stop-color="var(--measured)" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="vda-barrido" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="var(--measured)" stop-opacity="0" />
+            <stop offset="1" stop-color="var(--measured)" stop-opacity=".14" />
+          </linearGradient>
+        </defs>
+
+        <circle cx="200" cy="180" r="150" class="vda-aro" />
+        {MARCAS.map((m) => <line x1={m.x1} y1={m.y1} x2={m.x2} y2={m.y2} class={m.larga ? 'vda-marca vda-marca-l' : 'vda-marca'} />)}
+        <path id="vda-arco-i" d="M86.9 293.1 A160 160 0 0 1 86.9 66.9" fill="none" />
+        <path id="vda-arco-d" d="M313.1 66.9 A160 160 0 0 1 313.1 293.1" fill="none" />
+        <text class="vda-fuentes" text-anchor="middle"><textPath href="#vda-arco-i" startOffset="50%">{FUENTES[0]}</textPath></text>
+        <text class="vda-fuentes" text-anchor="middle"><textPath href="#vda-arco-d" startOffset="50%">{FUENTES[1]}</textPath></text>
+        <path d="M10 22V10h12M378 10h12v12M390 338v12h-12M22 350H10v-12" class="vda-registro" />
+        <circle cx="200" cy="180" r="112" class="vda-anillo" />
+        <circle cx="200" cy="180" r="80" class="vda-anillo vda-anillo-2" />
+        <line x1="44" y1="180" x2="356" y2="180" class="vda-eje" />
+        <line x1="200" y1="24" x2="200" y2="336" class="vda-eje" />
+
+        <g class="vda-barre">
+          <path d="M244 180 L350 180 A150 150 0 0 0 334.8 114.2 L239.5 160.7 A44 44 0 0 1 244 180 Z" fill="url(#vda-barrido)" />
+        </g>
+
+        {SENAL.map((s, i) => (
+          <g>
+            <path d={s.d} class={`vda-senal vda-${s.s}`} />
+            <circle r="2.6" class={`vda-pulso vda-${s.s}-f`}>
+              <animateMotion dur="3.2s" begin={`${i * 0.8}s`} repeatCount="indefinite" path={s.d} />
+            </circle>
+          </g>
+        ))}
+
+        <circle cx="200" cy="180" r="72" fill="url(#vda-halo)" />
+        <circle cx="200" cy="180" r="52" class="vda-orbita" />
+        <circle cx="200" cy="180" r="44" class="vda-nucleo-fondo" />
+        <circle cx="200" cy="180" r="44" fill="url(#vda-raya)" class="vda-nucleo" />
+        <rect x="164" y="148" width="72" height="56" rx="2" class="vda-nucleo-placa" />
+        <g class="vda-candado">
+          <rect x="194.5" y="156.5" width="11" height="8" rx="1.4" />
+          <path d="M196.8 156.5v-2.2a3.2 3.2 0 0 1 6.4 0v2.2M200 159.6v2" />
+        </g>
+        <text x="200" y="178" class="vda-nucleo-t" text-anchor="middle">{T.nucleo[0]}</text>
+        <text x="200" y="189" class="vda-nucleo-s" text-anchor="middle">{T.nucleo[1]}</text>
+        <text x="200" y="198.5" class="vda-nucleo-s" text-anchor="middle">{T.nucleo[2]}</text>
+      </svg>
+
+      {FICHAS.map((f) => (
+        <div class={`vda-ficha vda-${f.pos}`}>
+          <span class="vda-fila">
+            <span class={`vda-estado vda-e-${f.s}`}><span class="vda-punto" aria-hidden="true"></span>{f.estado}</span>
+            <span class="vda-puerto">{f.puerto}</span>
+          </span>
+          <span class="vda-titulo">
+            <svg class="vda-ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g set:html={ICONOS[f.ico]} /></svg>
+            <span class="vda-nombre">{f.nombre}</span>
+          </span>
+          <span class="vda-dato">{f.dato}</span>
+        </div>
+      ))}
+    </div>
+
+    <div class="vda-pie">
+      <span class="vda-ley">
+        {T.pie.map(([t, s]) => <span><span class={`vda-punto vda-p-${s}`} aria-hidden="true"></span>{t}</span>)}
+      </span>
+      <span class="vda-tope"><span class="vda-barra" aria-hidden="true"><i></i></span>{T.tope}</span>
+    </div>
+  </div>
+  <figcaption>{T.leyenda}</figcaption>
+</figure>
+
+<style>
+  .vda{margin:0;display:flex;flex-direction:column;gap:14px;font-family:var(--sans)}
+  .vda-placa{background:var(--panel);border:1px solid var(--line);border-radius:4px;box-shadow:0 1px 0 rgba(22,24,27,.04),0 18px 40px -28px rgba(22,24,27,.35);overflow:hidden}
+  .vda-cab,.vda-pie{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+  .vda-cab{border-bottom:1px solid var(--line)}
+  .vda-pie{border-top:1px solid var(--line);letter-spacing:.06em;font-size:9px}
+  .vda-cab-t{display:inline-flex;align-items:center;gap:8px;color:var(--ink)}
+  .vda-luz{width:6px;height:6px;border-radius:50%;background:var(--measured);box-shadow:0 0 0 3px color-mix(in srgb,var(--measured) 18%,transparent);animation:vda-late 2.4s ease-in-out infinite}
+  .vda-ej{border:1px solid var(--line);padding:2px 7px;border-radius:2px;letter-spacing:.16em}
+  .vda-ley{display:inline-flex;gap:10px;white-space:nowrap}
+  .vda-ley > span{display:inline-flex;align-items:center;gap:5px}
+  .vda-tope{white-space:nowrap;display:inline-flex;align-items:center;gap:7px}
+  .vda-barra{position:relative;width:38px;height:5px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);border-radius:1px;background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--ink) 22%,transparent) 0 1px,transparent 1px 3px)}
+  .vda-barra i{position:absolute;left:0;top:0;bottom:0;width:84%;background:var(--measured);opacity:.75}
+  .vda-cab-d{display:inline-flex;align-items:center;gap:10px}
+  .vda-ver{color:var(--ink-2);letter-spacing:.1em}
+  .vda-fuentes{font-family:var(--mono);font-size:6.6px;letter-spacing:.24em;fill:color-mix(in srgb,var(--ink) 38%,transparent)}
+  .vda-registro{fill:none;stroke:color-mix(in srgb,var(--ink) 30%,transparent);stroke-width:1}
+  .vda-candado{fill:none;stroke:var(--ink);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+  .vda-fila{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .vda-puerto{font-family:var(--mono);font-size:9px;letter-spacing:.04em;color:color-mix(in srgb,var(--ink) 45%,transparent)}
+  .vda-titulo{display:flex;align-items:center;gap:6px;margin-top:2px}
+  .vda-ico{width:15px;height:15px;flex:none;fill:none;stroke:var(--ink-2);stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+
+  .vda-campo{position:relative;aspect-ratio:400/360;background:
+    radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--ink) 9%,transparent) 1px,transparent 0) 0 0/14px 14px,var(--paper)}
+  .vda-fondo{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .vda-aro{fill:color-mix(in srgb,var(--panel) 70%,transparent);stroke:var(--line);stroke-width:1}
+  .vda-marca{stroke:color-mix(in srgb,var(--ink) 22%,transparent);stroke-width:.8}
+  .vda-marca-l{stroke:color-mix(in srgb,var(--ink) 45%,transparent);stroke-width:1}
+  .vda-anillo{fill:none;stroke:color-mix(in srgb,var(--ink) 16%,transparent);stroke-width:.8;stroke-dasharray:1.5 4}
+  .vda-anillo-2{stroke-dasharray:1 5}
+  .vda-eje{stroke:color-mix(in srgb,var(--ink) 8%,transparent);stroke-width:.8}
+  .vda-orbita{fill:none;stroke:color-mix(in srgb,var(--measured) 35%,transparent);stroke-width:.8;stroke-dasharray:2 3}
+  .vda-raya{stroke:color-mix(in srgb,var(--ink) 16%,transparent);stroke-width:1.6}
+  .vda-nucleo-fondo{fill:var(--panel)}
+  .vda-nucleo{stroke:var(--ink);stroke-width:1}
+  .vda-nucleo-placa{fill:var(--panel);opacity:.92}
+  .vda-nucleo-t{font-family:var(--sans);font-size:11.5px;font-weight:600;fill:var(--ink)}
+  .vda-nucleo-s{font-family:var(--mono);font-size:7.6px;letter-spacing:.06em;fill:var(--ink-2)}
+  .vda-senal{fill:none;stroke-width:1.1;stroke-dasharray:2.5 3;opacity:.75}
+  .vda-m{stroke:var(--measured)} .vda-p{stroke:var(--promised)} .vda-e{stroke:var(--eroded)}
+  .vda-m-f{fill:var(--measured)} .vda-p-f{fill:var(--promised)} .vda-e-f{fill:var(--eroded)}
+  .vda-barre{transform-origin:200px 180px;transform-box:view-box;animation:vda-gira 16s linear infinite}
+
+  .vda-ficha{position:absolute;width:42%;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;padding:8px 10px 9px;background:var(--panel);border:1px solid var(--line);border-radius:3px;box-shadow:0 8px 20px -16px rgba(22,24,27,.45)}
+  .vda-no{left:3%;top:4.5%} .vda-ne{right:3%;top:4.5%} .vda-so{left:3%;bottom:4.5%} .vda-se{right:3%;bottom:4.5%}
+  .vda-nombre{font-size:12px;letter-spacing:-.005em;font-weight:600;line-height:1.2;color:var(--ink);white-space:nowrap}
+  .vda-dato{font-family:var(--mono);font-size:10px;line-height:1.35;color:var(--ink-2);white-space:nowrap}
+  .vda-estado{align-self:flex-start;display:inline-flex;align-items:center;gap:5px;padding:2px 7px 2px 6px;border-radius:2px;font-family:var(--mono);font-size:8.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+  .vda-e-m{color:var(--measured);background:color-mix(in srgb,var(--measured) 11%,transparent)}
+  .vda-e-p{color:var(--promised);background:color-mix(in srgb,var(--promised) 12%,transparent)}
+  .vda-e-e{color:var(--eroded);background:color-mix(in srgb,var(--eroded) 10%,transparent)}
+  .vda-punto{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+  .vda-p-m{background:var(--measured)} .vda-p-p{background:var(--promised)} .vda-p-e{background:var(--eroded)}
+
+  .vda figcaption{font-size:13px;line-height:1.55;color:var(--ink-2);max-width:46ch}
+
+  @keyframes vda-gira{to{transform:rotate(-360deg)}}
+  @keyframes vda-late{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--measured) 0%,transparent)}}
+  @media (prefers-reduced-motion:reduce){.vda-barre,.vda-luz{animation:none}.vda-pulso{display:none}}
+  @media print{.vda-barre,.vda-pulso{display:none}}
+</style>

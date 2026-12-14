@@ -25,6 +25,7 @@
 import MarcaLayout from '../../../../layouts/MarcaLayout.astro';
 import paginas from '../../../../styles/pages/paginas.css?raw';
 import propia from '../../../../styles/pages/medicion-envivo.css?raw';
+import VistaDesdeAfuera from '../../../../components/qready/VistaDesdeAfuera.astro';
 // La línea para agentes, aprobada por Nicholas el 12-nov-2026 tal cual.
 const AGENTES = { antes: '¿Es un agente? ', enlace: 'Mida por API o MCP', href: '/es/api-docs/' };
 ---
@@ -51,11 +52,14 @@ const AGENTES = { antes: '¿Es un agente? ', enlace: 'Mida por API o MCP', href:
       <div class="mv-main">
 
       <header class="mv-cab">
+        <div class="mv-cab-texto">
         <p class="mv-eyebrow">Rosetta Q-Ready · medición en vivo · QEX-1.2</p>
         <h1>Su exposición criptográfica, medida hoy.</h1>
         <p class="mv-lede">Escriba su dominio una vez. Medimos desde afuera todo lo que un tercero puede ver: su sitio, su correo, sus servidores sensibles y su certificado. Después le mostramos qué significa y por qué importa ahora.</p>
         <p class="mv-meta mv-difer">Externa e independiente · sin instalar nada · comparada con su sector en Chile · sellada con huella · repetible cada mes</p>
         <p class="mv-meta mv-agentes">{AGENTES.antes}<a href={AGENTES.href}>{AGENTES.enlace}</a></p>
+        </div>
+        <VistaDesdeAfuera lang="es" />
       </header>
 
       <form class="mv-instrumento" id="mv-form" novalidate>
