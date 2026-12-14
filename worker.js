@@ -32,6 +32,11 @@ import { augmentSitemap } from "./lib/sitemap.mjs";
 // La guia PQC servida desde la tabla `pages` (17-nov-2026), su PDF, y el pop-up que la
 // anuncia. Todo vive en lib/guia.mjs para que check-guia pueda ejercerlo en Node.
 import { manejarGuia, paginasPublicadas, lineasLlmsGuia } from "./lib/guia.mjs";
+// La ficha viva de cada empresa del CRM (lib/ficha-viva.mjs). La plantilla entra como Text (regla en
+// wrangler.jsonc) para que la página y su código vivan en un solo archivo, probado en Node.
+import plantillaFichaViva from "./lib/ficha-viva.plantilla.html";
+import { crearFichaViva } from "./lib/ficha-viva.mjs";
+const manejarFichaViva = crearFichaViva(plantillaFichaViva);
 
 // Serves the static Astro build (dist/), redirects to the canonical host,
 // accepts lead submissions at POST /api/lead -> D1 `leads`, and serves
@@ -139,6 +144,10 @@ async function atender(request, env, ctx) {
 
     // Re-medición en vivo del borde (demo de la reunión con un banco, 3-nov-2026).
     // Herramienta general: no guarda nada del dominio medido ni escribe en D1.
+    // La ficha viva: /f/<llave>, /v/<llave> y /api/f/<llave>/… (lib/ficha-viva.mjs). Null si no es suya.
+    const ficha = await manejarFichaViva(request, env, url, ctx);
+    if (ficha) return ficha;
+
     if (url.pathname === "/api/borde") return manejarBorde(request, env);
     // Registro público de certificados con caché y segunda fuente (lib/ct-registro.mjs).
     if (url.pathname === "/api/ct") return manejarCT(request, ctx, env);

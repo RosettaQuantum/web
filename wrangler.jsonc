@@ -28,7 +28,7 @@
     // caeria al Worker igual, pero sus PDF SI van a existir en public/ — y un PDF de una guia
     // con published=0 no se sirve. Sin estas dos entradas, el dia que lleguen los archivos
     // Cloudflare los serviria directo y la compuerta de lib/guia.mjs no correria nunca.
-    "run_worker_first": ["/", "/blog", "/blog/*", "/es/blog", "/es/blog/", "/llms.txt", "/rss.xml", "/sitemap-0.xml", "/v1", "/v1/*", "/mcp", "/og/*", "/sello/*", "/verificado/*", "/es/verificado/*", "/.well-known/q-ready", "/.well-known/q-ready-keys.json", "/guia/*", "/guide/*"]
+    "run_worker_first": ["/", "/blog", "/blog/*", "/es/blog", "/es/blog/", "/llms.txt", "/rss.xml", "/sitemap-0.xml", "/v1", "/v1/*", "/mcp", "/og/*", "/sello/*", "/verificado/*", "/es/verificado/*", "/.well-known/q-ready", "/.well-known/q-ready-keys.json", "/guia/*", "/guide/*", "/f/*", "/v/*"]
   },
   // La tarjeta social por nota (/og/<id>.png) se rasteriza DENTRO del Worker con
   // resvg-wasm, porque aqui no hay Chrome y las notas se publican por INSERT sin
@@ -43,7 +43,7 @@
   // El .wasm no necesita regla: CompiledWasm es el tipo por defecto de **/*.wasm.
   "rules": [
     { "type": "Data", "globs": ["**/*.ttf"], "fallthrough": true },
-    { "type": "Text", "globs": ["**/global.css", "**/rosetta-mark.svg", "**/q-ready/autoverificacion/*.md"], "fallthrough": true }
+    { "type": "Text", "globs": ["**/global.css", "**/rosetta-mark.svg", "**/q-ready/autoverificacion/*.md", "**/ficha-viva.plantilla.html"], "fallthrough": true }
   ],
   "d1_databases": [
     { "binding": "DB", "database_name": "rosettaq-ledger", "database_id": "f0919403-5bd0-4842-a1d3-0954fdd47633" }
@@ -84,7 +84,7 @@
       "assets": {
         "binding": "ASSETS",
         "directory": "./dist",
-        "run_worker_first": ["/", "/blog", "/blog/*", "/es/blog", "/es/blog/", "/llms.txt", "/rss.xml", "/sitemap-0.xml", "/v1", "/v1/*", "/mcp", "/og/*", "/sello/*", "/verificado/*", "/es/verificado/*", "/.well-known/q-ready", "/.well-known/q-ready-keys.json", "/guia/*", "/guide/*"]
+        "run_worker_first": ["/", "/blog", "/blog/*", "/es/blog", "/es/blog/", "/llms.txt", "/rss.xml", "/sitemap-0.xml", "/v1", "/v1/*", "/mcp", "/og/*", "/sello/*", "/verificado/*", "/es/verificado/*", "/.well-known/q-ready", "/.well-known/q-ready-keys.json", "/guia/*", "/guide/*", "/f/*", "/v/*"]
       },
       "d1_databases": [
         { "binding": "DB", "database_name": "rosettaq-ledger", "database_id": "f0919403-5bd0-4842-a1d3-0954fdd47633" }

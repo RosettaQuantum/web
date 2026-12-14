@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{EMPRESA}} · Rosetta Quantum</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Sistema de rosettaquantum.com (marca/sitio-vivo/urls.css). Sin modo oscuro: el sitio es light.
+   Verde = sólo veredicto. Mono = medido; sans = para personas. */
+:root{color-scheme:light;
+ --paper:#f4f5f1;--paper-2:#eceee8;--panel:#fbfbf9;--ink:#16181b;--ink-60:#4a4e48;--line:#d9dbd6;
+ --verdict:#0c7268;--teal-10:#e6f2f0;--teal-20:#c4dfda;--pending:#8a6520;--pending-10:#f6efdf;--pending-20:#e7d6ae;
+ --alert:#b4432f;--alert-10:#f8e9e5;--alert-20:#edc9c0;
+ --serif:"Newsreader",Georgia,serif;--sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",monospace;
+ --ok:var(--verdict);--bad:var(--alert);--nc:var(--pending);--nr:var(--ink-60);--mute:var(--ink-60)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.01em}
+.num,code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header.hero{border-bottom:1px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.wordmark{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:21px;font-weight:500;color:var(--ink)}
+.wordmark img{display:block;width:34px;height:44px}
+.wordmark{white-space:nowrap}
+@media(max-width:440px){.wordmark{font-size:18px;gap:8px}.wordmark img{width:26px;height:34px}.lang button{padding:8px 10px}}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--verdict);margin:0}
+.cta{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 20px;background:var(--ink);color:var(--paper);border:1px solid var(--ink);font:500 16px var(--sans);text-decoration:none;border-radius:2px;white-space:nowrap}
+.cta:hover{background:var(--paper);color:var(--ink)}
+.cta:focus-visible{outline:2px solid var(--verdict);outline-offset:2px}
+.heroCta{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:22px}
+.heroCta small{color:var(--ink-60);font-size:14px}
+.final{background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:28px;margin:40px 0 0;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;align-items:center}
+.final p{margin:0;color:var(--ink-60)}
+.hid{font-size:14px;margin-top:8px;padding:8px 10px;border-radius:2px;background:var(--paper-2);color:var(--ink)}
+@media(max-width:820px){.final{grid-template-columns:minmax(0,1fr)}}
+.lang{display:flex;border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.lang button{background:none;border:0;color:var(--ink-60);font:500 14px var(--sans);padding:8px 14px;min-height:40px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.heroGrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:48px;padding:36px 0 44px;align-items:end}
+h1{font-size:clamp(32px,4.4vw,52px);line-height:1.04;letter-spacing:-.02em;margin:14px 0 16px}
+.bajada{color:var(--ink-60);margin:0;max-width:56ch}
+.big{display:flex;align-items:baseline;gap:12px;border-top:1px solid var(--line);padding-top:16px}
+.big .num{font-size:clamp(60px,8vw,96px);line-height:.95;font-weight:500}
+.big span{font-family:var(--mono);font-size:18px;color:var(--ink-60)}
+.seal{display:inline-flex;gap:8px;align-items:center;margin-top:20px;font-size:14px;color:var(--ink-60);border:1px solid var(--line);border-radius:2px;padding:6px 10px;background:var(--panel)}
+.seal code{font-size:13px;color:var(--ink)}
+section{padding:40px 0;border-bottom:1px solid var(--line)}
+h2{font-size:30px;line-height:1.15;margin:6px 0 8px}
+.sub{color:var(--ink-60);margin:0 0 24px;max-width:68ch}
+.layerTag{display:inline-block;font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+.tagR{color:var(--ink-60)}.tagY{color:var(--verdict)}
+.cifras{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.cifra{background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:16px 16px 14px;border-left:3px solid var(--ok)}
+.cifra .et{font-weight:600;font-size:16px;line-height:1.3}
+.cifra .num{font-size:32px;margin:8px 0 2px;font-weight:500}
+.cifra .un{font:400 14px var(--mono);color:var(--ink-60);margin-left:6px}
+.cifra .pr{font-size:13px;color:var(--ink-60);font-family:var(--mono)}
+.cifra .cond{font-size:14px;margin-top:8px}
+.chip{display:inline-block;font-family:var(--mono);font-size:12px;font-weight:500;border-radius:2px;padding:1px 8px;white-space:nowrap;border:1px solid}
+.v-calza{color:var(--verdict);background:var(--teal-10);border-color:var(--teal-20)}
+.v-nocalza{color:var(--alert);background:var(--alert-10);border-color:var(--alert-20)}
+.v-nocomp{color:var(--pending);background:var(--pending-10);border-color:var(--pending-20)}
+.v-noreg{color:var(--ink-60);background:var(--paper-2);border-color:var(--line)}
+.puntos{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:18px}
+.punto{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:12px 14px}
+.punto b{display:block;font-size:15px}.punto small{color:var(--ink-60);font-size:14px}
+.id{font:500 13px var(--mono);color:var(--ink-60);min-width:24px}
+.comp{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:16px}
+.comp h3{margin:0 0 12px;font-size:19px}
+.row{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr);gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.bar{height:22px;border-radius:2px;background:var(--line);display:flex;align-items:center;justify-content:flex-end;padding-right:8px;color:var(--ink);font:500 12px var(--mono)}
+.bar.own{background:var(--verdict);color:var(--paper)}
+.nota{font-size:14px;color:var(--ink-60);margin:10px 0 0}
+.limite{margin-top:16px;font-size:15px;border-left:3px solid var(--pending);padding:6px 12px;background:var(--pending-10)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.pick{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;cursor:pointer}
+.pick input{width:20px;height:20px;margin-top:2px;accent-color:var(--ink);flex:none}
+.buyer{background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:18px}
+.buyer .bh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+.buyer .bh b{font-family:var(--serif);font-weight:500;font-size:21px}
+.buyer .bh span{font-size:13px;color:var(--ink-60)}
+.bi{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.chip{flex:none}
+.bi:last-of-type{border-bottom:0}
+.foot{font-size:13px;color:var(--ink-60);margin-top:10px}
+button.act{font:500 16px var(--sans);background:var(--ink);color:var(--paper);border:1px solid var(--ink);border-radius:2px;padding:0 18px;height:44px;cursor:pointer}
+button.act:hover{background:var(--paper);color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--verdict);outline-offset:2px}
+.msg{font-size:14px;color:var(--verdict);min-height:1.4em;margin-top:6px}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:14px 16px;margin-bottom:12px}
+.q .qt{font-weight:600}
+.q .qc{font-size:14px;color:var(--ink-60);margin:4px 0 10px}
+textarea,input[type=text],select{width:100%;font:16px var(--sans);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:2px;padding:10px}
+textarea{min-height:72px;resize:vertical}
+.qrow{display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.qrow select{width:auto;min-height:44px}
+.saved{font-size:13px;color:var(--ink-60)}
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl:before{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:1px;background:var(--line)}
+.tl li{position:relative;padding:0 0 18px 34px}
+.tl li:before{content:"";position:absolute;left:3px;top:5px;width:13px;height:13px;border-radius:50%;background:var(--paper);border:2px solid var(--ink-60)}
+.tl li.done:before{background:var(--verdict);border-color:var(--verdict)}
+.tl li.next:before{border-color:var(--ink)}
+.tl b{display:block}.tl small{color:var(--ink-60)}
+form label{display:block;font-size:15px;font-weight:500;margin:12px 0 6px}
+input[type=file]{font-size:14px;max-width:100%}
+.lock{font-size:14px;color:var(--ink-60);display:flex;gap:6px;align-items:center;margin-top:12px}
+footer{padding:28px 0 48px;font-size:14px;color:var(--ink-60)}
+@media(max-width:820px){.heroGrid,.two{grid-template-columns:minmax(0,1fr);gap:24px}}
+@media(prefers-reduced-motion:no-preference){.bar{transition:width .6s ease-out}}
+</style>
+</head>
+<body>
+<header class="hero">
+ <div class="wrap">
+  <div class="top"><div class="wordmark"><img src="/rosetta-mark.svg" width="34" height="44" alt="" aria-hidden="true">Rosetta Quantum</div>
+   <div class="lang" role="group" aria-label="Language"><button id="bEn" aria-pressed="false">English</button><button id="bEs" aria-pressed="false">Español</button></div></div>
+  <div class="heroGrid">
+   <div><p class="eyebrow" id="eyebrow"></p><h1 id="titulo"></h1><p class="bajada" id="bajada"></p>
+    <div class="heroCta"><a class="cta" id="cta1" href="#"></a><small id="ctaMail"></small></div>
+    <div class="seal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span id="sello"></span></div></div>
+   <div><div class="big"><div class="num" id="bigN"></div><span id="bigU"></span></div><p class="bajada" id="bigT" style="margin-top:8px"></p></div>
+  </div>
+ </div>
+</header>
+
+<main class="wrap">
+ <section id="medicion">
+  <span class="layerTag tagR" id="tagR"></span>
+  <h2 id="hMed"></h2><p class="sub" id="sMed"></p>
+  <div class="cifras" id="cifras"></div>
+  <div class="puntos" id="puntos"></div>
+  <div class="comp" id="comp"></div>
+  <div class="limite" id="limite"></div>
+  <div class="lock" id="lockTxt"></div>
+ </section>
+
+ <section id="compradores">
+  <span class="layerTag tagY" id="tagY1"></span>
+  <h2 id="hBuy"></h2><p class="sub" id="sBuy"></p>
+  <div class="two">
+   <div id="picks"></div>
+   <div><div class="buyer" id="buyer"></div>
+    <div class="qrow"><button class="act" id="copy"></button></div><div class="msg" id="copyMsg" role="status"></div></div>
+  </div>
+ </section>
+
+ <section id="preguntas">
+  <span class="layerTag tagY" id="tagY2"></span>
+  <h2 id="hQ"></h2><p class="sub" id="sQ"></p>
+  <div id="qs"></div>
+ </section>
+
+ <section id="adelante">
+  <span class="layerTag tagY" id="tagY3"></span>
+  <h2 id="hNext"></h2><p class="sub" id="sNext"></p>
+  <div class="two">
+   <ol class="tl" id="tl"></ol>
+   <form id="req" novalidate>
+    <label for="rClaim" id="lClaim"></label><textarea id="rClaim"></textarea>
+    <div class="qrow"><button class="act" type="submit" id="rBtn"></button></div><div class="msg" id="rMsg" role="status"></div>
+   </form>
+  </div>
+ </section>
+  <div class="final"><div><h2 id="fH"></h2><p id="fP"></p></div><div><a class="cta" id="cta2" href="#"></a><p style="margin-top:10px;font-size:14px;color:var(--ink-60)" id="fMail"></p></div></div>
+</main>
+<footer class="wrap" id="pie"></footer>
+
+<script>
+{
+const G = /*DATOS*/null;
+const CFG = /*CFG*/null;
+const CAPA = /*CAPA*/null;
+const COMPRADOR = CFG.modo === "comprador";
+const KEY = "fv-" + G.empresa.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const T = {
+ en:{sello:"Sealed measurement · ", eyebrow:"Live sheet · ", cta:"Book 30 minutes with us", mail:"or write to hello@rosettaquantum.com", ctaUrl:"https://rosettaquantum.com/contact/",
+  fH:"Shall we measure it together?", keep:"What you keep: ", hid:(h,n)=>`Not shown here: ${h} of ${n} results from the sealed measurement. ${G.empresa} has the full measurement.`,
+  tagR:"Rosetta Quantum’s measurement · sealed", hMed:"What we checked, from public sources",
+  sMed:"Each figure is what you publish, recomputed from outside or confirmed in an official record. Nobody can edit this layer, not you and not us: a new measurement is added beside it, with its date.",
+  pub:"published", rec:"recomputed", reg:"official record", lock:"Sealed on the date above. The fingerprint changes if a single character changes.",
+  tagY:"Your layer · you edit this", hBuy:"Your version for buyers",
+  sBuy:"Pick what your buyers see. You can show less than we measured, never something different: every line links back to the sealed measurement.",
+  bTitle:"Independently checked", bBy:"by Rosetta Quantum", bFoot:(d)=>`Selected by ${G.empresa} from the full measurement sealed on ${d}. Fingerprint `,
+  none:"Nothing selected yet.", copy:"Copy the buyer link", copied:"Copied.", copyFail:"Copy this link: ",
+  hQ:"Questions a technical buyer will ask", sQ:"Answer them here once, in your words, and reuse the answer with every buyer. If one needs a figure, ask us to measure it.",
+  st:{open:"Not answered",ans:"Answered",meas:"Ask Rosetta to measure"}, closes:"What the buyer needs to see: ", saved:"Saved", saveErr:"Not saved. Try again.",
+  hNext:"Before and after", sNext:"The value grows with each measurement: the first one stays, the next one sits beside it.",
+  tl:[["done","Outside reading, from public sources",G._fecha.en + " · this page"],["next","Joint measurement, criterion sealed first",""],["","Same measurement, repeated","After your next release · before and after side by side"]],
+  lClaim:"Ask us to measure something new", ph:"e.g. the performance figures on your datasheet",
+  rBtn:"Send request", rOk:"Request sent. Rosetta replies with the scope and the sealed criterion before measuring.", rErr:"Could not send it. Write to hello@rosettaquantum.com.", rEmpty:"Write what you want measured first.",
+  req:"Requested by you", pie:"Rosetta Quantum measures quantum technology independently. This page is for "+G.empresa+" only and is not public.",
+  v:{"calza":"matches","confirmado":"confirmed in official record","no calza":"doesn't match","no hay registro público":"no public record","no comprobado":"not verified"}},
+ es:{sello:"Medición sellada · ", eyebrow:"Ficha viva · ", cta:"Agenden 30 minutos con nosotros", mail:"o escriban a hello@rosettaquantum.com", ctaUrl:"https://rosettaquantum.com/es/contacto/",
+  fH:"¿Lo medimos juntos?", keep:"Lo que les queda: ", hid:(h,n)=>`No se muestran aquí: ${h} de ${n} resultados de la medición sellada. ${G.empresa} tiene la medición completa.`,
+  tagR:"La medición de Rosetta Quantum · sellada", hMed:"Lo que comprobamos, con fuentes públicas",
+  sMed:"Cada cifra es la que ustedes publican, recalculada desde afuera o confirmada en un registro oficial. Esta capa no la edita nadie, ni ustedes ni nosotros: una medición nueva se agrega al lado, con su fecha.",
+  pub:"publicado", rec:"recalculado", reg:"registro oficial", lock:"Sellada en la fecha de arriba. La huella cambia si cambia un solo carácter.",
+  tagY:"Su capa · la editan ustedes", hBuy:"Su versión para compradores",
+  sBuy:"Elijan qué ven sus compradores. Pueden mostrar menos de lo que medimos, nunca algo distinto: cada línea remite a la medición sellada.",
+  bTitle:"Comprobado de forma independiente", bBy:"por Rosetta Quantum", bFoot:(d)=>`Seleccionado por ${G.empresa} de la medición completa sellada el ${d}. Huella `,
+  none:"Todavía no eligen nada.", copy:"Copiar el enlace para compradores", copied:"Copiado.", copyFail:"Copien este enlace: ",
+  hQ:"Preguntas que un comprador técnico les va a hacer", sQ:"Respóndanlas aquí una vez, con sus palabras, y reutilicen la respuesta con cada comprador. Si una necesita una cifra, pídannos medirla.",
+  st:{open:"Sin responder",ans:"Respondida",meas:"Pedir que Rosetta la mida"}, closes:"Lo que el comprador necesita ver: ", saved:"Guardado", saveErr:"No se guardó. Intenten de nuevo.",
+  hNext:"El antes y el después", sNext:"El valor crece con cada medición: la primera queda, la siguiente se pone al lado.",
+  tl:[["done","Lectura desde afuera, con fuentes públicas",G._fecha.es + " · esta página"],["next","Medición conjunta, con el criterio sellado antes",""],["","La misma medición, repetida","Después de su próxima versión · el antes y el después lado a lado"]],
+  lClaim:"Pídannos medir algo nuevo", ph:"p. ej., las cifras de rendimiento de su hoja técnica",
+  rBtn:"Enviar pedido", rOk:"Pedido enviado. Rosetta responde con el alcance y el criterio sellado antes de medir.", rErr:"No se pudo enviar. Escriban a hello@rosettaquantum.com.", rEmpty:"Primero escriban qué quieren que midamos.",
+  req:"Pedido por ustedes", pie:"Rosetta Quantum mide tecnología cuántica de forma independiente. Esta página es sólo para "+G.empresa+" y no es pública.",
+  v:{"calza":"calza","confirmado":"confirmado en registro oficial","no calza":"no calza","no hay registro público":"sin registro público","no comprobado":"no comprobado"}}
+};
+const VC = {"calza":"v-calza","confirmado":"v-calza","no calza":"v-nocalza","no hay registro público":"v-noreg","no comprobado":"v-nocomp"};
+const FECHA = G._fecha;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+let S = {sel:{}, ans:{}, st:{}, req:[]}, L = G._idioma || "en";
+if (CAPA) S = Object.assign(S, CAPA);
+try { L = localStorage.getItem(KEY + "-lang") || L; } catch (e) {}
+if (!Object.keys(S.sel).length) { const BUENO = v => v === "calza" || v === "confirmado"; G.cifras.forEach((c, i) => S.sel["c" + i] = BUENO(c.veredicto)); G.puntos.forEach(p => S.sel[p.id] = BUENO(p.veredicto)); }
+const saveLang = () => { try { localStorage.setItem(KEY + "-lang", L); } catch (e) {} };
+// La capa de la empresa se guarda en el servidor, con una pausa corta para no mandar una petición por tecla.
+// El aviso «Guardado» sale cuando el servidor contesta, no antes.
+let tGuardar = null, avisar = new Set();
+const save = (i) => {
+ if (!CFG.api) return;
+ if (i !== undefined) avisar.add(String(i));
+ clearTimeout(tGuardar);
+ tGuardar = setTimeout(async () => {
+  const ids = [...avisar]; avisar = new Set(); let ok = false;
+  try {
+   const r = await fetch(CFG.api + "/capa", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({sel: S.sel, ans: S.ans, st: S.st})});
+   ok = r.ok;
+  } catch (e) {}
+  for (const k of ids) { const el = $("sv" + k); if (el) el.textContent = ok ? T[L].saved : T[L].saveErr; }
+ }, 600);
+};
+const fmt = x => new Intl.NumberFormat(L === "es" ? "es-CL" : "en-US", {maximumFractionDigits: 3}).format(x);
+const un = u => typeof u === "object" ? u[L] : u;
+const chip = v => `<span class="chip ${VC[v] || "v-nocomp"}">${esc(T[L].v[v] || v)}</span>`;
+
+function sealed() {
+ const t = T[L], c0 = G.cifras[0];
+ $("eyebrow").textContent = t.eyebrow + G.empresa; $("titulo").textContent = (G._titular && G._titular[L]) || G.titulo[L]; $("bajada").textContent = G.bajada[L];
+ for (const id of ["cta1", "cta2"]) { $(id).textContent = t.cta; $(id).href = t.ctaUrl; }
+ $("ctaMail").textContent = t.mail; $("fMail").textContent = t.mail;
+ $("fH").textContent = t.fH; $("fP").textContent = G.medicion.pregunta[L] + " " + t.keep + G.medicion.les_queda[L].charAt(0).toLowerCase() + G.medicion.les_queda[L].slice(1) + ".";
+ $("sello").innerHTML = esc(t.sello + FECHA[L] + " · ") + "<code>" + G._sello.slice(0, 12) + "</code>";
+ $("bigN").textContent = fmt(c0.recalculado); $("bigU").textContent = un(c0.unidad);
+ $("bigT").innerHTML = esc(c0.etiqueta[L]) + " &nbsp;" + chip(c0.veredicto);
+ $("tagR").textContent = t.tagR; $("hMed").textContent = t.hMed; $("sMed").textContent = t.sMed;
+ $("cifras").innerHTML = G.cifras.map(c => `<div class="cifra" style="border-left-color:var(--${c.veredicto === "calza" || c.veredicto === "confirmado" ? "ok" : c.veredicto === "no calza" ? "bad" : "nc"})">
+  <div class="et">${esc(c.etiqueta[L])}</div><div class="num">${fmt(c.recalculado)}<span class="un">${esc(un(c.unidad))}</span></div>
+  <div class="pr">${esc(t.pub)} ${fmt(c.publicado)} → ${esc(c.veredicto === "confirmado" ? t.reg : t.rec)} ${fmt(c.recalculado)} &nbsp;${chip(c.veredicto)}</div>
+  <div class="cond">${esc(c.condicion[L])}</div></div>`).join("");
+ $("puntos").innerHTML = G.puntos.map(p => `<div class="punto"><span class="id">${esc(p.id)}</span><div><b>${esc(p.nombre[L])}</b><small>${esc(p.motivo[L])}</small><div style="margin-top:6px">${chip(p.veredicto)}</div></div></div>`).join("");
+ const k = G.comparacion;
+ if (!k) { $("comp").innerHTML = ""; } else { const mx = Math.max(...k.serie.map(s => s.valor));
+ $("comp").innerHTML = `<h3>${esc(k.titulo[L])}</h3>` + k.serie.map(s => `<div class="row"><span>${esc(s.nombre[L])}</span><div class="bar${s.propio ? " own" : ""}" style="width:${(100 * s.valor / mx).toFixed(1)}%">${fmt(s.valor)}</div></div>`).join("") + `<p class="nota">${esc(k.nota[L])}</p>`;
+ }
+ $("limite").textContent = G.limite[L];
+ $("lockTxt").textContent = t.lock;
+}
+
+function items() {
+ return G.cifras.map((c, i) => ({k: "c" + i, txt: c.etiqueta[L], val: fmt(c.recalculado) + " " + un(c.unidad), v: c.veredicto}))
+  .concat(G.puntos.map(p => ({k: p.id, txt: p.nombre[L], val: p.motivo[L], v: p.veredicto})));
+}
+function buyer() {
+ const t = T[L], all = items();
+ $("tagY1").textContent = t.tagY; $("hBuy").textContent = t.hBuy; $("sBuy").textContent = t.sBuy;
+ $("picks").innerHTML = all.map(x => `<label class="pick"><input type="checkbox" data-k="${esc(x.k)}" ${S.sel[x.k] ? "checked" : ""}><span><b>${esc(x.txt)}</b><br><small style="color:var(--mute)">${esc(x.val)}</small> ${chip(x.v)}</span></label>`).join("");
+ const chosen = all.filter(x => S.sel[x.k]);
+ $("buyer").innerHTML = `<div class="bh"><b>${esc(G.empresa)} · ${esc(t.bTitle)}</b><span>${esc(t.bBy)}</span></div>` +
+  (chosen.length ? chosen.map(x => `<div class="bi"><span>${esc(x.txt)}<br><small style="color:var(--mute)">${esc(x.val)}</small></span>${chip(x.v)}</div>`).join("") : `<p class="foot">${esc(t.none)}</p>`) +
+  ((G._total || all.length) > chosen.length ? `<div class="hid">${esc(t.hid((G._total || all.length) - chosen.length, G._total || all.length))}</div>` : "") +
+  `<p class="foot">${esc(t.bFoot(FECHA[L]))}<code>${G._sello.slice(0, 12)}</code></p>`;
+ $("copy").textContent = t.copy;
+}
+
+function questions() {
+ const t = T[L];
+ $("tagY2").textContent = t.tagY; $("hQ").textContent = t.hQ; $("sQ").textContent = t.sQ;
+ $("qs").innerHTML = G.preguntas.map((q, i) => `<div class="q"><div class="qt">${i + 1}. ${esc(q.pregunta[L])}</div>
+  <div class="qc">${esc(t.closes)}${esc(q.se_cierra_con[L])}</div>
+  <textarea data-q="${i}" aria-label="${esc(q.pregunta[L])}">${esc(S.ans[i] || "")}</textarea>
+  <div class="qrow"><select data-s="${i}" aria-label="status">${Object.entries(t.st).map(([k, v]) => `<option value="${k}" ${(S.st[i] || "open") === k ? "selected" : ""}>${esc(v)}</option>`).join("")}</select>
+  <span class="saved" id="sv${i}"></span></div></div>`).join("");
+}
+
+function timeline() {
+ const t = T[L], m = G.medicion;
+ $("tagY3").textContent = t.tagY; $("hNext").textContent = t.hNext; $("sNext").textContent = t.sNext;
+ const base = t.tl.map((x, i) => `<li class="${x[0]}"><b>${esc(x[1])}</b><small>${esc(i === 1 ? m.pregunta[L] : x[2])}</small></li>`);
+ const reqs = S.req.map(r => `<li class="next"><b>${esc(t.req)}</b><small>${esc(r.txt)}${r.file ? " · " + esc(r.file) : ""} · ${esc(r.d)}</small></li>`);
+ $("tl").innerHTML = base.slice(0, 1).concat(reqs, base.slice(1)).join("");
+ $("lClaim").textContent = t.lClaim; $("rClaim").placeholder = t.ph; $("lFile").textContent = t.lFile; $("rBtn").textContent = t.rBtn;
+ $("pie").textContent = t.pie;
+}
+
+function all() {
+ document.documentElement.lang = L;
+ $("bEn").setAttribute("aria-pressed", L === "en"); $("bEs").setAttribute("aria-pressed", L === "es");
+ if (COMPRADOR) { buyer(); return; }
+ sealed(); buyer(); questions(); timeline();
+}
+// La vista del comprador (/v/…) trae sólo lo que la empresa eligió: el servidor ya filtró la medición,
+// así que lo que no se muestra tampoco viaja en la página.
+if (COMPRADOR) {
+ for (const s of document.querySelectorAll(".heroGrid, #medicion, #preguntas, #adelante, .final, #picks, #tagY1, #hBuy, #sBuy, #copy, #pie")) s.style.display = "none";  // `hidden` pierde contra el display del CSS (medido)
+ document.querySelector("#compradores .two").style.display = "block";
+}
+
+$("bEn").addEventListener("click", () => { L = "en"; saveLang(); all(); });
+$("bEs").addEventListener("click", () => { L = "es"; saveLang(); all(); });
+$("picks").addEventListener("change", e => { const k = e.target.dataset.k; if (k) { S.sel[k] = e.target.checked; save(); buyer(); } });
+$("qs").addEventListener("input", e => { const i = e.target.dataset.q; if (i !== undefined) { S.ans[i] = e.target.value; save(i); } });
+$("qs").addEventListener("change", e => { const i = e.target.dataset.s; if (i !== undefined) { S.st[i] = e.target.value; save(i); } });
+$("copy").addEventListener("click", async () => {
+ const url = CFG.comprador;
+ try { await navigator.clipboard.writeText(url); $("copyMsg").textContent = T[L].copied; } catch (e) { $("copyMsg").textContent = T[L].copyFail + url; }
+});
+$("req").addEventListener("submit", async e => {
+ e.preventDefault(); const txt = $("rClaim").value.trim();
+ if (!txt) { $("rMsg").textContent = T[L].rEmpty; return; }
+ $("rBtn").disabled = true; let ok = false;
+ try {
+  const r = await fetch(CFG.api + "/pedido", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({texto: txt})});
+  ok = r.ok;
+ } catch (e) {}
+ $("rBtn").disabled = false;
+ if (!ok) { $("rMsg").textContent = T[L].rErr; return; }
+ S.req.push({txt, file: "", d: new Date().toLocaleDateString(L === "es" ? "es-CL" : "en-US")});
+ $("rClaim").value = ""; $("rMsg").textContent = T[L].rOk; timeline();
+});
+all();
+}
+</script>
+</body>
+</html>
