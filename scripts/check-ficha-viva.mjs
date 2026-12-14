@@ -17,6 +17,10 @@
  *
  * Los datos son un ejemplo inventado: el repo es público y no nombra a ninguna empresa del CRM.
  */
+export const CONSUMIDOR = {
+  quien: "sesion que despliega la web (y la del CRM de Rosetta, dueña de la ficha viva)",
+  hace: "no despliega hasta que la ficha viva vuelve a negar lo que debe negar: llaves ajenas, sello tocado, lo no elegido al comprador",
+};
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
