@@ -121,6 +121,62 @@ def saludo(host, grupos, con_share):
     return out
 
 
+# ------------------------------------------------------------ los seis grupos ML-KEM (16-dic-2026)
+# Para el evaluador PQC («Plan propuesto 1 hoja PQC», paso 1). Antes la sonda juzgaba UN grupo
+# (X25519MLKEM768, saludo B). Ahora prueba los seis del registro IANA de TLS Supported Groups, cada uno
+# en SU PROPIO saludo y sin clave: un servidor que soporta el grupo tiene que pedirlo con un
+# HelloRetryRequest; uno que no, responde con una alerta. Es la técnica del saludo B, generalizada:
+# para X25519MLKEM768 el saludo es byte a byte el B de siempre (lo prueba test_sonda_tls.py).
+# UNA sola definición: el orden, el código y el nombre viven aquí y en ningún otro lado.
+GRUPOS_MLKEM = [
+    (0x11ec, "X25519MLKEM768"),      # híbrido · el que usan los navegadores
+    (0x11eb, "SecP256r1MLKEM768"),   # híbrido
+    (0x11ed, "SecP384r1MLKEM1024"),  # híbrido
+    (0x0200, "MLKEM512"),            # puro
+    (0x0201, "MLKEM768"),            # puro
+    (0x0202, "MLKEM1024"),           # puro
+]
+INSTRUMENTO_GRUPOS = "rosetta-sonda-tls/grupos-1 · un ClientHello TLS 1.3 por grupo ML-KEM, sin clave (pide HelloRetryRequest)"
+C.NOMBRE.update({c: n for c, n in GRUPOS_MLKEM})   # sólo agrega nombres: ningún código existente cambia
+
+
+def juzgar_grupo(x, nombre, control):
+    """Veredicto de UN saludo de un solo grupo. Precisión antes que cobertura: «no_soporta» exige una
+    respuesta del servidor (alerta) Y un control que pruebe que el servidor habla TLS 1.3. Un corte, un
+    silencio o un control caído es «indeterminado», nunca «no_soporta»."""
+    if x.get("error"): return "indeterminado", "sin respuesta: " + x["error"]
+    if x.get("hrr") and x.get("grupo") == nombre: return "soporta", "el servidor pidió este grupo (HelloRetryRequest)"
+    if x.get("grupo") is not None:
+        return "anomalo", f"el servidor respondió {x['grupo']} (hrr={x.get('hrr')}) a un saludo que sólo ofrecía {nombre}"
+    if x.get("alerta"):
+        if control.get("error") or control.get("alerta") or control.get("grupo") is None:
+            return "indeterminado", f"{x['alerta']}, pero el control TLS 1.3 no respondió: no se puede separar «no soporta» de «no habla TLS 1.3»"
+        return "no_soporta", f"{x['alerta']} con el control TLS 1.3 sano"
+    return "indeterminado", "respuesta sin grupo ni alerta"
+
+
+def medir_grupos(host, saludar=None):
+    """Los seis grupos ML-KEM de un nombre, más un control (el saludo A, como navegador). Devuelve el crudo
+    de cada saludo, su veredicto y un resumen con denominador: probados = soporta + no_soporta +
+    indeterminado + anomalo, siempre 6."""
+    saludar = saludar or saludo
+    tareas = [("control", lambda: saludar(host, C.TODOS, True))]
+    tareas += [(n, lambda c=c: saludar(host, [c], False)) for c, n in GRUPOS_MLKEM]
+    with ThreadPoolExecutor(max_workers=7) as ex:
+        res = list(ex.map(lambda t: t[1](), tareas))
+    control = res[0]
+    por_grupo, cuenta = {}, {"soporta": 0, "no_soporta": 0, "indeterminado": 0, "anomalo": 0}
+    for (n, _), x in zip(tareas[1:], res[1:]):
+        v, porque = juzgar_grupo(x, n, control)
+        por_grupo[n] = {**x, "veredicto": v, "porque": porque}
+        cuenta[v] += 1
+    probados = sum(cuenta.values())
+    if probados != len(GRUPOS_MLKEM):   # nunca debería pasar; si pasa, que no salga un resumen a medias
+        raise RuntimeError(f"se juzgaron {probados} de {len(GRUPOS_MLKEM)} grupos")
+    return {"instrumento": INSTRUMENTO_GRUPOS, "host": host, "control": control, "por_grupo": por_grupo,
+            "resumen": {"probados": probados, **cuenta}}
+
+
 def certificado13(host):
     """B1 (16-nov-2026): la hoja por TLS 1.3, SÓLO si el saludo 1.2 recibió una alerta (servidor sólo 1.3).
     Con el ssl de Python: completa el saludo (ssl no entrega la hoja antes), no envía datos y cierra. No
@@ -205,6 +261,10 @@ def medir_pedido(p):
         if tipo == "borde": r["borde"] = r["borde"] or {}; r["borde"][clave] = x
         elif tipo == "certificado": r["certificado"] = x
         else: r["hosts"].setdefault(clave[0], {})[clave[1]] = x
+    # 16-dic-2026: los seis grupos, SÓLO si el pedido lo trae. El Worker de hoy no lo pide, así que la
+    # medición del QEX no cambia hasta que se decida activarlo (no se mezclan métodos dentro de una edición).
+    if p.get("grupos"):
+        r["grupos"] = medir_grupos(www)
     return r
 
 
@@ -250,9 +310,13 @@ if __name__ == "__main__":
     if len(sys.argv) == 3 and sys.argv[1] == "--medir":       # a mano: el sitio y su certificado
         d = sys.argv[2].lower()
         print(json.dumps(medir_pedido({"dominio": d, "www": "www." + d, "borde": True, "certificado": True, "hosts": []}), ensure_ascii=False, indent=1))
+    elif len(sys.argv) == 3 and sys.argv[1] == "--grupos":    # a mano: los seis grupos ML-KEM de UN nombre
+        h = sys.argv[2].lower()
+        if not C.HOST_OK.match(h): sys.exit(f"nombre inválido: {h!r}")
+        print(json.dumps(medir_grupos(h), ensure_ascii=False, indent=1))
     elif len(sys.argv) == 3 and sys.argv[1] == "--trabajar":  # el servicio
         trabajar(sys.argv[2].rstrip("/"))
     elif len(sys.argv) == 3 and sys.argv[1] == "--una":       # pruebas: toma y entrega UN pedido y termina
         trabajar(sys.argv[2].rstrip("/"), una=True)
     else:
-        sys.exit("uso: sonda_tls.py --medir <dominio> | --trabajar https://rosettaquantum.com | --una <base>")
+        sys.exit("uso: sonda_tls.py --medir <dominio> | --grupos <nombre> | --trabajar https://rosettaquantum.com | --una <base>")

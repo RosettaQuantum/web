@@ -178,6 +178,63 @@ for version, nombre in casos:
     prueba(f"B1: un servidor {'que sólo acepta TLS 1.3' if version == ssl.TLSVersion.TLSv1_3 else 'TLS 1.2'} entrega su hoja (la misma del servidor)", _b1)
 T.ip_publica = real_ip
 
+# --- 6. los seis grupos ML-KEM (16-dic-2026). Cada regla con un caso que grita y uno que se calla.
+import struct  # noqa: E402
+def _grupos_ofrecidos(ch):
+    """Del ClientHello crudo: (grupos de supported_groups, largo de la lista de key_share)."""
+    b = ch[5 + 4:]; i = 2 + 32; i += 1 + b[i]; i += 2 + struct.unpack(">H", b[i:i + 2])[0]; i += 1 + b[i]
+    fin = i + 2 + struct.unpack(">H", b[i:i + 2])[0]; i += 2; sg = ks = None
+    while i < fin:
+        t, l = struct.unpack(">HH", b[i:i + 4]); d = b[i + 4:i + 4 + l]; i += 4 + l
+        if t == 0x000a: sg = [struct.unpack(">H", d[j:j + 2])[0] for j in range(2, len(d), 2)]
+        if t == 0x0033: ks = struct.unpack(">H", d[:2])[0]
+    return sg, ks
+fijo = lambda n: b"\x07" * n
+IANA = {0x11ec: "X25519MLKEM768", 0x11eb: "SecP256r1MLKEM768", 0x11ed: "SecP384r1MLKEM1024",
+        0x0200: "MLKEM512", 0x0201: "MLKEM768", 0x0202: "MLKEM1024"}   # registro IANA TLS Supported Groups
+prueba("los seis grupos son los del registro IANA, sin repetidos", lambda: igual(dict(T.GRUPOS_MLKEM), IANA))
+prueba("para X25519MLKEM768 el saludo es byte a byte el B de siempre",
+       lambda: igual(C.hello("x.cl", [0x11ec], False, fijo), C.hello("x.cl", C.SOLO_HIB, False, fijo)))
+def _uno_por_saludo():
+    for c, n in T.GRUPOS_MLKEM:
+        igual(_grupos_ofrecidos(C.hello("x.cl", [c], False, fijo)), ([c], 0), n)
+prueba("cada saludo ofrece UN grupo y una lista de claves vacía", _uno_por_saludo)
+prueba("el lector de la prueba grita si el saludo ofrece más de un grupo",
+       lambda: igual(_grupos_ofrecidos(C.hello("x.cl", C.LIBRE, False, fijo))[0] == [0x11ec], False))
+
+SANO = {"grupo": "X25519MLKEM768", "hrr": True, "alerta": None, "error": None}
+CAIDO = {"grupo": None, "hrr": None, "alerta": None, "error": "TimeoutError: timed out"}
+ALERTA = {"grupo": None, "hrr": None, "alerta": "alert 2/40", "error": None}
+J = lambda x, ctl=SANO, n="MLKEM768": T.juzgar_grupo(x, n, ctl)[0]
+prueba("grita: un HelloRetryRequest que pide el grupo es «soporta»",
+       lambda: igual(J({"grupo": "MLKEM768", "hrr": True, "alerta": None, "error": None}), "soporta"))
+prueba("grita: una alerta con el control sano es «no_soporta»", lambda: igual(J(ALERTA), "no_soporta"))
+prueba("se calla: un silencio NUNCA es «no_soporta»", lambda: igual(J(CAIDO), "indeterminado"))
+prueba("se calla: una alerta con el control caído es «indeterminado»", lambda: igual(J(ALERTA, CAIDO), "indeterminado"))
+prueba("se calla: una alerta con el control también en alerta es «indeterminado»", lambda: igual(J(ALERTA, ALERTA), "indeterminado"))
+prueba("un servidor que pide OTRO grupo es «anomalo», no «soporta»",
+       lambda: igual(J({"grupo": "X25519MLKEM768", "hrr": True, "alerta": None, "error": None}), "anomalo"))
+
+def _falso(host, grupos, share):   # el servidor de mentira: soporta el primer híbrido, rechaza los puros, calla el resto
+    if share: return dict(SANO)
+    n = dict(T.GRUPOS_MLKEM)[grupos[0]]
+    if n == "X25519MLKEM768": return {"grupo": n, "hrr": True, "alerta": None, "error": None, "ms": 1}
+    if n.startswith("MLKEM"): return {**ALERTA, "ms": 1}
+    return {**CAIDO, "ms": 1}
+def _resumen():
+    r = T.medir_grupos("x.cl", _falso)
+    igual(r["resumen"], {"probados": 6, "soporta": 1, "no_soporta": 3, "indeterminado": 2, "anomalo": 0})
+    igual(list(r["por_grupo"]), [n for _, n in T.GRUPOS_MLKEM], "orden")
+prueba("el resumen trae su denominador y cuadra grupo por grupo", _resumen)
+
+real_saludo = T.saludo
+T.saludo = _falso
+prueba("un pedido SIN «grupos» no los mide (el QEX de hoy no cambia)",
+       lambda: igual("grupos" in T.medir_pedido({"dominio": "x.cl", "www": "www.x.cl", "borde": True}), False))
+prueba("un pedido CON «grupos» trae los seis",
+       lambda: igual(T.medir_pedido({"dominio": "x.cl", "www": "www.x.cl", "grupos": True})["grupos"]["resumen"]["probados"], 6))
+T.saludo = real_saludo
+
 for x in saltados: print(f"  SALTADO {x}")
 print(f"\ncheck-sonda-tls (python): {pasa} pasaron, {falla} fallaron, {len(saltados)} saltados")
 sys.exit(1 if falla else 0)
